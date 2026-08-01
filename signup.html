@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Serve React/ReactDOM from this same origin instead of unpkg.com, so this
+  // page's interactive sign-up flow never depends on a third-party CDN being
+  // reachable. support.js reads window.__resources (keyed by the exact CDN URL
+  // it would otherwise fetch) before falling back to the network - see its
+  // cdnScriptFor()/src/cdn.ts. Byte-identical to the pinned versions (SHA384
+  // verified against support.js's own REACT_SRI/REACT_DOM_SRI constants).
+  window.__resources = {
+    "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "assets/vendor/react.production.min.js",
+    "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "assets/vendor/react-dom.production.min.js"
+  };
+</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Create your V3rita account</title>
+<link rel="icon" href="assets/v3rita-favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #F2F3F0; }
+  body { font-family: "Space Grotesk", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #08090B; text-decoration: none; }
+  a:hover { color: #4B7A0E; }
+  input::placeholder { color: #9DA298; }
+  ::selection { background: #B8FF3C; color: #12200A; }
+  :focus-visible { outline: 2px solid rgba(184,255,60,0.6); outline-offset: 2px; }
+  @keyframes v3-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes v3-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+  @keyframes v3-spin { to { transform: rotate(360deg); } }
+  @keyframes v3-draw { to { stroke-dashoffset: 0; } }
+  @keyframes v3-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes v3-shake { 10%, 90% { transform: translateX(-2px); } 30%, 70% { transform: translateX(3px); } 50% { transform: translateX(-3px); } }
+  @keyframes v3-ring { 0% { transform: scale(0.9); opacity: 0.55; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+  @keyframes v3-scroll { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+  @keyframes v3-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>
+</helmet>
+
+<div style="{{ rootStyle }}">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(10px, 2.4vh, 22px) clamp(20px, 5vw, 40px); max-width: 1180px; width: 100%; margin: 0 auto;">
+    <a href="index.html" style="display: inline-flex; align-items: center; gap: 12px;">
+      <span style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
+        <span style="position: absolute; inset: -10%; border-radius: 50%; border: 1px solid var(--v3-accent, #B8FF3C); animation: v3-ring var(--v3-pulse, 2s) ease-out infinite;"></span>
+        <svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="V3rita">
+          <circle cx="36" cy="36" r="36" fill="#0F1112"></circle>
+          <path d="M16 40 Q24 12 30 40 Q36 62 42 32 Q47 18 56 30" fill="none" stroke="var(--v3-accent, #B8FF3C)" stroke-width="4.5" stroke-linecap="round" style="animation: v3-pulse var(--v3-pulse, 2s) ease-in-out infinite;"></path>
+        </svg>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 3px;">
+        <span style="font-size: 22px; font-weight: 500; letter-spacing: -1px; line-height: 1;">V3rita</span>
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: #5F645C;">StreamFi</span>
+      </span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 13px; line-height: 1.5; color: #5F645C;">Already have an account?</span>
+      <a href="#" style="display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid #08090B; border-radius: var(--v3-radius-sm, 10px); font-size: 14px; font-weight: 500; background: #FFFFFF;" style-hover="background: #08090B; color: #F2F3F0;">Log in</a>
+    </div>
+  </header>
+
+  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 clamp(16px, 4vw, 40px) clamp(16px, 4vh, 44px);">
+    <div style="{{ shellStyle }}">
+
+      <sc-if value="{{ showTrace }}" hint-placeholder-val="{{ true }}">
+        <div style="position: relative; height: 44px; margin-bottom: clamp(10px, 1.6vh, 16px); overflow: hidden; pointer-events: none;">
+          <svg viewBox="0 0 240 60" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: v3-drift 3.4s linear infinite;" aria-hidden="true">
+            <path d="M0 30 Q10 6 20 30 T40 30 T60 30 T80 30 T100 30 T120 30 T140 30 T160 30 T180 30 T200 30 T220 30 T240 30" fill="none" stroke="var(--v3-accent, #B8FF3C)" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <div style="position: absolute; inset: 0; background: linear-gradient(90deg, #F2F3F0 0%, rgba(242,243,240,0) 22%, rgba(242,243,240,0) 78%, #F2F3F0 100%);"></div>
+        </div>
+      </sc-if>
+
+      <div style="{{ cardStyle }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2px;">
+            <span style="position: absolute; inset: -12%; border-radius: 50%; border: 1px solid var(--v3-accent, #B8FF3C); animation: v3-ring var(--v3-pulse, 2s) ease-out infinite;"></span>
+            <svg viewBox="0 0 72 72" width="52" height="52" aria-hidden="true">
+              <circle cx="36" cy="36" r="36" fill="#0F1112"></circle>
+              <path d="M16 40 Q24 12 30 40 Q36 62 42 32 Q47 18 56 30" fill="none" stroke="var(--v3-accent, #B8FF3C)" stroke-width="4.5" stroke-linecap="round" style="animation: v3-pulse var(--v3-pulse, 2s) ease-in-out infinite;"></path>
+            </svg>
+          </span>
+          <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: #5F645C;">{{ stepLabel }}</span>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin: 16px auto clamp(16px, 3vh, 30px); max-width: 220px;">
+          <sc-for list="{{ segments }}" as="seg" hint-placeholder-count="3">
+            <span style="{{ seg.style }}"></span>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <h1 style="{{ h1Style }}">{{ headline }}</h1>
+            <label for="v3-signup-email" style="display: block; font-size: 13px; line-height: 1.5; font-weight: 500; margin: clamp(18px, 3vh, 30px) 0 6px;">Email</label>
+            <div style="position: relative;">
+              <input id="v3-signup-email" type="email" inputmode="email" autocomplete="email" placeholder="you@domain.com" value="{{ email }}" onInput="{{ onEmailInput }}" onKeyDown="{{ onEmailKey }}" style="{{ emailFieldStyle }}" style-focus="border-color: #08090B; box-shadow: 0 0 0 4px var(--v3-ring, rgba(184,255,60,0.35));">
+              <sc-if value="{{ emailOk }}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--v3-accent-wash, rgba(184,255,60,0.16));">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#4B7A0E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </sc-if>
+            </div>
+            <sc-if value="{{ emailErr }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 8px; display: flex; align-items: center; gap: 7px;">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: #E5484D;"></span>
+                <span style="font-size: 13px; line-height: 1.5; color: #C33236;">{{ emailErr }}</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ requireTerms }}" hint-placeholder-val="{{ true }}">
+              <button type="button" role="checkbox" aria-checked="{{ terms }}" onClick="{{ onTerms }}" style="display: flex; align-items: flex-start; gap: 11px; width: 100%; margin: clamp(12px, 2.2vh, 20px) 0 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer;">
+                <span style="{{ boxStyle }}">
+                  <sc-if value="{{ terms }}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                      <path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#12200A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26" stroke-dashoffset="26" style="animation: v3-draw 0.28s ease-out forwards;"></path>
+                    </svg>
+                  </sc-if>
+                </span>
+                <span style="font-size: 13.5px; line-height: 1.55; color: #5F645C;">I agree to the <a href="#terms" style="color: rgb(8, 9, 11); text-decoration: underline; text-underline-offset: 3px;">terms of service</a> and <a href="#privacy" style="color: rgb(8, 9, 11); text-decoration: underline; text-underline-offset: 3px;">privacy notice</a>.</span>
+              </button>
+              <sc-if value="{{ termsErr }}" hint-placeholder-val="{{ false }}">
+                <div style="margin: 8px 0 0 33px; display: flex; align-items: center; gap: 7px;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #E5484D;"></span>
+                  <span style="font-size: 13px; line-height: 1.5; color: #C33236;">{{ termsErr }}</span>
+                </div>
+              </sc-if>
+            </sc-if>
+
+            <button type="button" onClick="{{ onCreate }}" style="{{ primaryBtnStyle }}" style-hover="filter: brightness(0.94); transform: translateY(-1px);" style-active="transform: translateY(0);">
+              <span>Create account</span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;">→</span>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+          <div style="animation: v3-rise 0.28s ease-out both;">
+            <h1 style="{{ h1Style }}">Check your email</h1>
+            <p style="{{ leadStyle }}">We sent a six-digit code to <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 14px; letter-spacing: 0.3px; color: #08090B;">{{ email }}</span></p>
+            <div style="position: relative; display: flex; gap: 10px;">
+              <sc-for list="{{ cells }}" as="c" hint-placeholder-count="6">
+                <div style="{{ c.style }}">{{ c.char }}</div>
+              </sc-for>
+              <input ref="{{ codeRef }}" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onInput="{{ onCodeInput }}" aria-label="Six digit code" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; background: none; font-size: 16px; cursor: pointer;">
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px;">
+              <button type="button" onClick="{{ onBack }}" style="padding: 0; border: 0; background: none; color: #5F645C; font-family: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;" style-hover="color: #08090B;">Change email</button>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.3px; color: #5F645C;">{{ resendLabel }}</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+          <div style="animation: v3-rise 0.28s ease-out both;">
+            <h1 style="{{ h1Style }}">Claim your handle</h1>
+            <p style="{{ leadStyle }}">This is how creators and campaigns see you on stream.</p>
+
+            <div style="{{ handleWrapStyle }}">
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: 0.3px; color: #5F645C;">@</span>
+              <input type="text" autocomplete="off" spellcheck="false" placeholder="yourhandle" value="{{ handle }}" onInput="{{ onHandleInput }}" aria-label="Handle" style="flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: 0.3px; color: #08090B;">
+              <span style="{{ handleNoteStyle }}">{{ handleNote }}</span>
+            </div>
+
+            <p style="margin: clamp(16px, 3vh, 26px) 0 10px; font-size: 13px; line-height: 1.5; font-weight: 500;">Pick what you show up for</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <sc-for list="{{ chips }}" as="chip" hint-placeholder-count="8">
+                <button type="button" onClick="{{ chip.toggle }}" style="{{ chip.style }}" style-hover="border-color: #08090B;">{{ chip.label }}</button>
+              </sc-for>
+            </div>
+
+            <button type="button" onClick="{{ onFinishProfile }}" style="{{ profileBtnStyle }}" style-hover="filter: brightness(0.94); transform: translateY(-1px);" style-active="transform: translateY(0);">
+              <span>{{ profileCta }}</span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;">→</span>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isVerifying }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(8px, 2vh, 22px) 0 10px; animation: v3-rise 0.28s ease-out both;">
+            <div style="position: relative; width: clamp(92px, 14vh, 124px); height: clamp(92px, 14vh, 124px); display: flex; align-items: center; justify-content: center; margin-bottom: clamp(16px, 2.6vh, 26px);">
+              <svg viewBox="0 0 44 44" width="100%" height="100%" style="position: absolute; inset: 0; animation: v3-spin 1.15s linear infinite;" aria-hidden="true">
+                <circle cx="22" cy="22" r="21" fill="none" stroke="#EDEFE9" stroke-width="2"></circle>
+                <circle cx="22" cy="22" r="21" fill="none" stroke="var(--v3-accent, #B8FF3C)" stroke-width="2" stroke-linecap="round" stroke-dasharray="34 98"></circle>
+              </svg>
+              <svg viewBox="0 0 72 72" width="56" height="56" aria-hidden="true">
+                <path d="M16 40 Q24 12 30 40 Q36 62 42 32 Q47 18 56 30" fill="none" stroke="#08090B" stroke-width="5" stroke-linecap="round" style="animation: v3-pulse 0.9s ease-in-out infinite;"></path>
+              </svg>
+            </div>
+            <h1 style="margin: 0 0 10px; font-size: clamp(24px, 5vw, 30px); line-height: 1.2; font-weight: 500; letter-spacing: -0.5px;">{{ busyTitle }}</h1>
+            <p style="margin: 0; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.3px; text-transform: uppercase; color: #5F645C;">{{ busyNote }}</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(8px, 2vh, 22px) 0 10px; animation: v3-rise 0.28s ease-out both;">
+            <div style="width: clamp(92px, 14vh, 124px); height: clamp(92px, 14vh, 124px); border-radius: 50%; background: var(--v3-accent-wash, rgba(184,255,60,0.16)); display: flex; align-items: center; justify-content: center; margin-bottom: clamp(16px, 2.6vh, 26px);">
+              <svg viewBox="0 0 44 44" width="58" height="58" aria-hidden="true">
+                <path d="M10 23.5 L18.5 32 L34 13" fill="none" stroke="#4B7A0E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="52" stroke-dashoffset="52" style="animation: v3-draw 0.5s ease-out 0.1s forwards;"></path>
+              </svg>
+            </div>
+            <h1 style="margin: 0 0 10px; font-size: clamp(24px, 5vw, 30px); line-height: 1.2; font-weight: 500; letter-spacing: -0.5px;">You are in</h1>
+            <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: #5F645C; max-width: 40ch;">Your identity is verified and unique. Watch time starts counting the moment you join a stream.</p>
+            <div style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 999px; background: var(--v3-accent-wash, rgba(184,255,60,0.16)); margin-bottom: 26px;">
+              <span style="width: 7px; height: 7px; border-radius: 50%; background: #8FD92B;"></span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: #4B7A0E;">Verified · {{ handleTag }}</span>
+            </div>
+            <a href="#" style="{{ doneBtnStyle }}" style-hover="filter: brightness(0.94);">Go to your profile</a>
+            <button type="button" onClick="{{ onBack }}" style="margin-top: 18px; padding: 0; border: 0; background: none; color: #5F645C; font-family: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;" style-hover="color: #08090B;">Start over</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showCardFooter }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: clamp(14px, 2.6vh, 26px); padding-top: clamp(12px, 2.2vh, 20px); border-top: 1px solid #EDEFE9;">
+            <span style="font-size: 14px; line-height: 1.5; color: #5F645C;">Already have an account?</span>
+            <a href="#" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #08090B;" style-hover="color: #4B7A0E;">
+              <span>Log in</span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;">→</span>
+            </a>
+          </div>
+        </sc-if>
+      </div>
+
+      
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:800},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#B8FF3C&quot;,&quot;#8FD92B&quot;,&quot;#D9FF00&quot;,&quot;#7FE3C0&quot;],&quot;default&quot;:&quot;#B8FF3C&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;dotGrid&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Off&quot;,&quot;Subtle&quot;,&quot;Visible&quot;,&quot;Wide&quot;],&quot;default&quot;:&quot;Visible&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;showTrace&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;cardWidth&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:540,&quot;min&quot;:420,&quot;max&quot;:720,&quot;step&quot;:20,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;cornerRadius&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:14,&quot;min&quot;:0,&quot;max&quot;:28,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;cardShadow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;ctaGlow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;pulseSpeed&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:2,&quot;min&quot;:0.6,&quot;max&quot;:4,&quot;step&quot;:0.2,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;requireTerms&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Flow&quot;},&quot;resendSeconds&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:30,&quot;min&quot;:10,&quot;max&quot;:120,&quot;step&quot;:5,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Flow&quot;},&quot;headline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Create your V3rita account&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Copy&quot;}}">
+class Component extends DCLogic {
+  state = { step: 'account', email: '', emailErr: '', terms: false, code: '', resend: 0, shake: 0,
+            handle: '', interests: [], busyTitle: '', busyNote: '' };
+
+  componentDidMount() {
+    this.tick = setInterval(() => this.setState(s => (s.resend > 0 ? { resend: s.resend - 1 } : null)), 1000);
+  }
+  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.job); }
+  componentDidUpdate(_, prev) {
+    if (this.state.step === 'code' && prev.step !== 'code' && this.codeInput) this.codeInput.focus();
+  }
+
+  rgba(hex, a) {
+    const h = (hex || '#B8FF3C').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  emailValid() { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.state.email.trim()); }
+  handleClean() { return this.state.handle.trim().toLowerCase().replace(/[^a-z0-9_]/g, ''); }
+  handleState() {
+    const h = this.handleClean();
+    if (!h) return 'empty';
+    if (h.length < 3) return 'short';
+    if (['admin', 'v3rita', 'live', 'support'].indexOf(h) > -1) return 'taken';
+    return 'ok';
+  }
+  finish(title, note, delay) {
+    clearTimeout(this.job);
+    this.setState({ step: 'verifying', busyTitle: title, busyNote: note });
+    this.job = setTimeout(() => {
+      try {
+        localStorage.setItem('v3rita.session', JSON.stringify({
+          handle: this.handleClean() || 'you', email: this.state.email,
+          interests: this.state.interests, verified: true, since: Date.now()
+        }));
+      } catch (e) {}
+      this.setState({ step: 'done' });
+    }, delay || 1800);
+  }
+
+  renderVals() {
+    const s = this.state, p = this.props;
+    const accent = p.accentColor ?? '#B8FF3C';
+    const radius = p.cornerRadius ?? 14;
+    const rSm = Math.max(6, radius - 4);
+    const grid = { Off: [0, 'transparent'], Subtle: [24, '#E4E6E0'], Visible: [22, '#D3D7CD'], Wide: [34, '#D3D7CD'] }[p.dotGrid ?? 'Visible'] || [22, '#D3D7CD'];
+    const pulse = (p.pulseSpeed ?? 2) + 's';
+    const glow = (p.ctaGlow ?? true) ? '; box-shadow: 0 8px 26px ' + this.rgba(accent, 0.45) : '';
+    const shadow = (p.cardShadow ?? true) ? '; box-shadow: 0 24px 60px rgba(8,9,11,0.09), 0 2px 6px rgba(8,9,11,0.04)' : '';
+    const requireTerms = p.requireTerms ?? true;
+    const resendSeconds = p.resendSeconds ?? 30;
+
+    const order = { account: 0, code: 1, profile: 2, verifying: 2, done: 3 };
+    const at = order[s.step] ?? 0;
+    const labels = ['Step 1 of 3 · account', 'Step 2 of 3 · email code', 'Step 3 of 3 · profile', 'Complete'];
+
+    const segments = [0, 1, 2].map(i => ({
+      style: 'flex: 1; height: 4px; border-radius: 999px; background: ' + (i < at ? '#8FD92B' : i === at ? accent : '#E4E6E0') +
+        '; transition: background 0.3s;' + (i === at && at < 3 ? ' animation: v3-pulse ' + pulse + ' ease-in-out infinite;' : '')
+    }));
+
+    const ready = this.emailValid() && (!requireTerms || s.terms);
+    const primary = (label, top) => 'display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: clamp(48px, 7.4vh, 56px); margin-top: ' + top +
+      '; border: 1px solid ' + (label ? accent : '#DEE1DA') + '; border-radius: ' + rSm + 'px; background: ' + (label ? accent : '#F1F2EE') +
+      '; color: ' + (label ? '#12200A' : '#9DA298') + "; font-family: inherit; font-size: 16px; font-weight: 500; cursor: " + (label ? 'pointer' : 'not-allowed') +
+      '; transition: filter 0.15s, transform 0.15s, background 0.2s, border-color 0.2s' + (label ? glow : '') + ';';
+
+    const cells = Array.from({ length: 6 }, (_, i) => {
+      const char = s.code[i] || '';
+      const active = i === Math.min(s.code.length, 5) && s.code.length < 6;
+      return {
+        char: char,
+        style: 'flex: 1; min-width: 0; height: clamp(48px, min(15vw, 9vh), 60px); border: ' + (active ? '2px' : '1px') + ' solid ' +
+          (active || char ? '#08090B' : '#DEE1DA') + '; border-radius: ' + rSm +
+          "px; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 26px; letter-spacing: 0.3px; color: #08090B; background: " +
+          (char ? '#FFFFFF' : '#FBFCFA') + (active ? '; box-shadow: 0 0 0 4px ' + this.rgba(accent, 0.35) : '') + '; transition: border-color 0.15s, box-shadow 0.15s;'
+      };
+    });
+
+    const hs = this.handleState();
+    const noteMap = {
+      empty: ['3 characters minimum', '#5F645C'],
+      short: ['A little longer', '#E8A317'],
+      taken: ['Already taken', '#C33236'],
+      ok: ['Available', '#4B7A0E']
+    }[hs];
+
+    const chips = ['Live gaming', 'DeFi', 'AI', 'Music', 'Trading', 'Dev streams', 'Education', 'Sports'].map(label => {
+      const on = s.interests.indexOf(label) > -1;
+      return {
+        label: label,
+        style: 'height: 38px; padding: 0 15px; border: 1px solid ' + (on ? accent : '#DEE1DA') + '; border-radius: 999px; background: ' +
+          (on ? this.rgba(accent, 0.18) : '#FFFFFF') + '; color: #08090B; font-family: inherit; font-size: 14px; font-weight: ' + (on ? 500 : 400) +
+          '; cursor: pointer; transition: border-color 0.15s, background 0.15s;',
+        toggle: () => this.setState(st => ({ interests: on ? st.interests.filter(x => x !== label) : st.interests.concat([label]) }))
+      };
+    });
+
+    return {
+      shellStyle: 'width: 100%; max-width: ' + (p.cardWidth ?? 540) + 'px; margin: 0 auto;',
+      showTrace: p.showTrace ?? true,
+      rootStyle: '--v3-accent: ' + accent + '; --v3-ring: ' + this.rgba(accent, 0.35) + '; --v3-accent-wash: ' + this.rgba(accent, 0.16) +
+        '; --v3-radius-sm: ' + rSm + 'px; --v3-gap: clamp(9px, 1.4vh, 12px); --v3-pulse: ' + pulse +
+        '; min-height: 100dvh; background: #F2F3F0; background-image: radial-gradient(' + grid[1] + ' 1px, transparent 1px); background-size: ' +
+        (grid[0] || 24) + 'px ' + (grid[0] || 24) + 'px; color: #08090B; display: flex; flex-direction: column;',
+      cardStyle: 'position: relative; background: #FFFFFF; border: 1px solid #DEE1DA; border-radius: ' + radius +
+        'px; padding: clamp(20px, 3.4vh, 34px) clamp(20px, 4vw, 38px) clamp(20px, 3.4vh, 32px); overflow: hidden' + shadow + ';',
+
+      h1Style: 'margin: 0 0 clamp(6px, 1.4vh, 12px); text-align: center; font-size: clamp(26px, min(6.4vw, 5.6vh), 36px); line-height: 1.1; font-weight: 500; letter-spacing: -0.9px; text-wrap: pretty;',
+      leadStyle: 'margin: 0 auto clamp(18px, 3vh, 30px); text-align: center; font-size: 15px; line-height: 1.6; color: #5F645C; max-width: 40ch; text-wrap: pretty;',
+      primaryBtnStyle: primary(ready, 'clamp(16px, 2.8vh, 26px)'),
+      profileBtnStyle: primary(hs === 'ok' && s.interests.length > 0, 'clamp(18px, 3vh, 28px)'),
+      doneBtnStyle: 'display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 30px; border: 1px solid ' + accent +
+        '; border-radius: ' + rSm + 'px; background: ' + accent + '; color: #12200A; font-size: 16px; font-weight: 500; transition: filter 0.15s' + glow + ';',
+      emailFieldStyle: 'width: 100%; height: clamp(48px, 7.4vh, 56px); padding: 0 44px 0 16px; border: 1px solid ' + (s.emailErr ? '#E5484D' : '#C9CDC3') +
+        '; border-radius: ' + rSm + 'px; background: #FFFFFF; color: #08090B; font-family: inherit; font-size: 16px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;' +
+        (s.shake ? ' animation: v3-shake 0.32s ease;' : ''),
+      boxStyle: 'display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; border: 1px solid ' +
+        (s.terms ? accent : '#C9CDC3') + '; border-radius: 6px; background: ' + (s.terms ? accent : '#FFFFFF') + '; transition: background 0.15s, border-color 0.15s;',
+      handleWrapStyle: 'display: flex; align-items: center; gap: 8px; height: clamp(48px, 7.4vh, 56px); padding: 0 16px; border: 1px solid ' +
+        (hs === 'taken' ? '#E5484D' : hs === 'ok' ? accent : '#C9CDC3') + '; border-radius: ' + rSm + 'px; background: #FFFFFF; transition: border-color 0.2s;',
+      handleNoteStyle: "flex-shrink: 0; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: " + noteMap[1] + ';',
+      handleNote: noteMap[0],
+
+      isAccount: s.step === 'account',
+      isCode: s.step === 'code',
+      isProfile: s.step === 'profile',
+      isVerifying: s.step === 'verifying',
+      isDone: s.step === 'done',
+      showCardFooter: s.step === 'account' || s.step === 'code',
+      segments: segments,
+      stepLabel: labels[at],
+      headline: p.headline ?? 'Create your V3rita account',
+      subhead: p.subhead ?? 'One identity, infinite possibilities. Verify once, then earn for showing up on the streams you already watch.',
+      requireTerms: requireTerms,
+      terms: s.terms,
+      email: s.email,
+      emailErr: s.emailErr,
+      emailOk: this.emailValid(),
+      cells: cells,
+      code: s.code,
+      codeRef: el => { this.codeInput = el; },
+      resendLabel: s.resend > 0 ? 'Resend in ' + s.resend + 's' : 'Resend code',
+      handle: s.handle,
+      chips: chips,
+      profileCta: s.interests.length > 0 ? 'Finish and verify' : 'Pick at least one',
+      handleTag: '@' + (this.handleClean() || 'you'),
+      busyTitle: s.busyTitle || 'Verifying',
+      busyNote: s.busyNote || 'Zero-knowledge proof in progress',
+      onEmailInput: e => this.setState({ email: e.target.value, emailErr: '' }),
+      onEmailKey: e => { if (e.key === 'Enter') this.createAccount(requireTerms, resendSeconds); },
+      onTerms: () => this.setState(st => ({ terms: !st.terms, termsErr: '' })),
+      termsErr: s.termsErr || '',
+      onCreate: () => this.createAccount(requireTerms, resendSeconds),
+      onBack: () => { clearTimeout(this.job); this.setState({ step: 'account', code: '', emailErr: '' }); },
+      onCodeInput: e => {
+        const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+        this.setState({ code: v });
+        if (v.length === 6) {
+          clearTimeout(this.job);
+          this.job = setTimeout(() => this.setState({ step: 'profile' }), 380);
+        }
+      },
+      onHandleInput: e => this.setState({ handle: e.target.value.slice(0, 20) }),
+      onFinishProfile: () => {
+        if (this.handleState() !== 'ok' || this.state.interests.length === 0) return;
+        this.finish('Creating your identity', 'Proving you are one unique human', 2000);
+      }
+    };
+  }
+
+  createAccount(requireTerms, resendSeconds) {
+    if (!this.emailValid()) {
+      this.setState({ emailErr: 'Enter a valid email address', shake: Date.now() });
+      setTimeout(() => this.setState({ shake: 0 }), 400);
+      return;
+    }
+    if (requireTerms && !this.state.terms) {
+      this.setState({ termsErr: 'Accept the terms to continue' });
+      return;
+    }
+    this.setState({ step: 'code', code: '', resend: resendSeconds, emailErr: '', termsErr: '' });
+  }
+}
+</script>
+</body>
+</html>
