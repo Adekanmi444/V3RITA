@@ -29,11 +29,70 @@ details[open] .fold-plus { transform: rotate(45deg); }
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
 }
-@keyframes v3-ripple { 
+@keyframes v3-ripple {
   0% { transform: scale(0.34); opacity: 0; }
   12% { opacity: 0.9; }
   100% { transform: scale(1.18); opacity: 0; }
-}</style></head>
+}</style>
+<style>
+/* Responsive overrides. Inline styles set the desktop layout above;
+   these rules use !important to win over them at narrower widths. */
+@media (max-width: 900px) {
+  header[data-nav="1"] nav { display: none !important; }
+  [data-nav-row] { padding-left: 20px !important; padding-right: 20px !important; }
+
+  [data-pad] {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    padding-top: 56px !important;
+    padding-bottom: 56px !important;
+  }
+
+  [data-hero-grid],
+  [data-cols],
+  [data-steps],
+  [data-cohort-grid],
+  [data-compare-grid],
+  [data-faq-grid],
+  [data-footer-grid],
+  [data-heading-row] {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  [data-cohort-grid] > div:not(:last-child) {
+    border-right: none !important;
+    border-bottom: 1px solid rgb(74, 78, 82) !important;
+  }
+  [data-compare-grid] > div:first-child {
+    border-right: none !important;
+    border-bottom: 1px solid rgb(74, 78, 82) !important;
+  }
+
+  #top h1 { font-size: 42px !important; letter-spacing: -1px !important; }
+  h2 { font-size: 30px !important; letter-spacing: -0.5px !important; }
+}
+
+@media (max-width: 560px) {
+  [data-nav-row] { padding-left: 16px !important; padding-right: 16px !important; }
+
+  [data-pad] {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    padding-top: 40px !important;
+    padding-bottom: 40px !important;
+  }
+
+  #top h1 { font-size: 32px !important; }
+  h2 { font-size: 24px !important; }
+
+  [data-hero-mark] { width: 240px !important; height: 240px !important; }
+  [data-hero-mark] svg { width: 240px !important; height: 240px !important; }
+  [data-hero-badge] { display: none !important; }
+
+  details summary { font-size: 17px !important; }
+}
+</style></head>
 <body style="background: rgb(8, 9, 11);">
 <div style="background: rgb(8, 9, 11); color: rgb(242, 243, 240); min-height: 100vh; overflow-x: hidden;">
 
@@ -46,7 +105,7 @@ details[open] .fold-plus { transform: rotate(45deg); }
   </div>
 
   <header data-nav="1" style="position: sticky; top: 0px; z-index: 50; background: rgba(8, 9, 11, 0.88); backdrop-filter: blur(14px); border-bottom: 1px solid rgb(74, 78, 82);">
-    <div style="max-width: 1520px; margin: 0px auto; padding: 0px 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
+    <div data-nav-row="1" style="max-width: 1520px; margin: 0px auto; padding: 0px 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
       <a href="#top" style="display: flex; align-items: center; gap: 10px;">
         <svg viewBox="0 0 72 72" width="32" height="32" aria-hidden="true">
           <circle cx="36" cy="36" r="36" fill="#0F1112"></circle>
@@ -138,14 +197,14 @@ details[open] .fold-plus { transform: rotate(45deg); }
           <svg viewBox="0 0 72 72" width="360" height="360" aria-label="V3rita pulse mark" style="position: relative; display: block;">
             <path d="M16 40 Q24 12 30 40 Q36 62 42 32 Q47 18 56 30" fill="none" data-pulse="1" stroke="#B8FF3C" stroke-width="4" stroke-linecap="round" stroke-dasharray="120" stroke-dashoffset="120" style="animation: 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s 1 normal forwards running v3-draw, 2s ease-in-out 2.1s infinite normal none running v3-pulse; stroke: rgb(184, 255, 60);"></path>
           </svg>
-          <div style="position: absolute; left: -28px; bottom: 26px; display: flex; align-items: center; gap: 10px; background: rgba(242, 243, 240, 0.043); border: 1px solid rgb(74, 78, 82); border-radius: 14px; padding: 12px 16px; backdrop-filter: blur(10px);">
+          <div data-hero-badge="1" style="position: absolute; left: -28px; bottom: 26px; display: flex; align-items: center; gap: 10px; background: rgba(242, 243, 240, 0.043); border: 1px solid rgb(74, 78, 82); border-radius: 14px; padding: 12px 16px; backdrop-filter: blur(10px);">
             <span data-anim="1" style="width: 6px; height: 6px; border-radius: 50%; background: rgb(229, 72, 77); animation: 1s ease-in-out 0s infinite normal none running v3-blink;"></span>
             <div>
               <div style="font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgb(242, 243, 240);">Live now</div>
               <div data-accent="fg" style="font-family: &quot;IBM Plex Mono&quot;, ui-monospace, Menlo, monospace; font-size: 14px; letter-spacing: 0.3px; color: rgb(184, 255, 60);">Live now</div>
             </div>
           </div>
-          <div style="position: absolute; right: 4px; top: 22px; display: flex; align-items: center; gap: 8px; background: rgba(184, 255, 60, 0.1); border-radius: 999px; padding: 7px 13px;" data-accent="soft">
+          <div data-hero-badge="1" style="position: absolute; right: 4px; top: 22px; display: flex; align-items: center; gap: 8px; background: rgba(184, 255, 60, 0.1); border-radius: 999px; padding: 7px 13px;" data-accent="soft">
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 8.5 L6.2 11.5 L13 4.5" fill="none" stroke="#B8FF3C" stroke-width="2" stroke-linecap="round" data-accent="strokeAlt"></path></svg>
             <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgb(184, 255, 60);" data-accent="fg">Verified</span>
           </div>
@@ -156,7 +215,7 @@ details[open] .fold-plus { transform: rotate(45deg); }
 
   <section data-sec="category" data-screen-label="Category" style="border-top: 1px solid rgb(74, 78, 82); background: rgb(8, 9, 11);">
     <div data-pad="96,96" style="max-width: 1520px; margin: 0px auto; padding: 96px 40px;">
-      <div style="display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 64px; align-items: end; margin-bottom: 56px;">
+      <div data-heading-row="1" style="display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 64px; align-items: end; margin-bottom: 56px;">
         <h2 style="margin: 0px; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -0.8px; color: rgb(242, 243, 240); text-transform: none;">Nobody owns live.</h2>
         <p style="margin: 0px; font-size: 17px; line-height: 1.7; color: rgb(124, 128, 121); text-wrap: pretty;">Attention markets already exist for text and for task lists. V3rita is built for showing up live — no bots, no shortcuts, just real people watching and creating in real time.</p>
       </div>
@@ -305,7 +364,7 @@ details[open] .fold-plus { transform: rotate(45deg); }
       <span data-accent="fg" style="font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgb(184, 255, 60);">Why V3rita</span>
       <h2 style="margin: 12px 0px 16px; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -0.8px; color: rgb(242, 243, 240); text-transform: none;">Built for people who show up.</h2>
       <p style="margin: 0px 0px 56px; max-width: 34em; font-size: 17px; line-height: 1.7; color: rgb(242, 243, 240); text-wrap: pretty;">Designed for the next generation of creators, communities and crypto projects in Web3.</p>
-      <div style="display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 0px; border: 1px solid rgb(74, 78, 82); border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); background: rgba(242, 243, 240, 0.043);">
+      <div data-compare-grid="1" style="display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 0px; border: 1px solid rgb(74, 78, 82); border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); background: rgba(242, 243, 240, 0.043);">
         <div style="padding: 32px; border-right: 1px solid rgb(74, 78, 82); background: rgb(8, 9, 11);">
           <div style="font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgb(124, 128, 121); margin-bottom: 28px;">The problem today</div>
           <div style="display: flex; flex-direction: column; gap: 18px;">
@@ -402,7 +461,7 @@ details[open] .fold-plus { transform: rotate(45deg); }
   </section>
 
   <section id="resources" data-screen-label="FAQ" style="border-top: 1px solid rgb(74, 78, 82);">
-    <div data-pad="96,96" style="max-width: 1520px; margin: 0px auto; padding: 96px 40px; display: grid; grid-template-columns: minmax(0px, 0.8fr) minmax(0px, 1.2fr); gap: 64px;">
+    <div data-pad="96,96" data-faq-grid="1" style="max-width: 1520px; margin: 0px auto; padding: 96px 40px; display: grid; grid-template-columns: minmax(0px, 0.8fr) minmax(0px, 1.2fr); gap: 64px;">
       <div>
         <span data-accent="fg" style="font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: rgb(184, 255, 60);">Resources</span>
         <h2 style="margin: 12px 0px 20px; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -0.8px; color: rgb(242, 243, 240); text-transform: none;">Questions, answered plainly.</h2>
@@ -474,8 +533,8 @@ details[open] .fold-plus { transform: rotate(45deg); }
   </section>
 
   <footer data-screen-label="Footer" style="border-top: 1px solid rgb(74, 78, 82); background: rgb(8, 9, 11);">
-    <div style="max-width: 1520px; margin: 0px auto; padding: 72px 40px 40px;">
-      <div style="display: grid; grid-template-columns: minmax(0px, 1.4fr) repeat(3, minmax(0px, 1fr)); gap: 48px;">
+    <div data-pad="72,40" style="max-width: 1520px; margin: 0px auto; padding: 72px 40px 40px;">
+      <div data-footer-grid="1" style="display: grid; grid-template-columns: minmax(0px, 1.4fr) repeat(3, minmax(0px, 1fr)); gap: 48px;">
         <div>
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
             <svg viewBox="0 0 72 72" width="30" height="30" aria-hidden="true">
